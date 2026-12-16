@@ -1,0 +1,11 @@
+{
+  "name": "neoglot",
+  "version": "0.3.0",
+  "private": true,
+  "description": "NeoGlot: interactive language courses prototype (English B1, Medical English B1-B2, Polish grammar cases)",
+  "scripts": {
+    "start": "node server.js",
+    "start-local": "node server.js",
+    "deploy": "npx --yes wrangler@4 deploy"
+  }
+}

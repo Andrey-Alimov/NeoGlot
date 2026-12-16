@@ -1,0 +1,16 @@
+# Files Cloudflare must not serve: only the page, css/ and js/ go online.
+.git
+.gitignore
+.assetsignore
+.wrangler
+.vscode
+.claude
+node_modules
+.dev.vars
+.env*
+*.log
+server.js
+package.json
+package-lock.json
+wrangler.jsonc
+README.md

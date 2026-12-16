@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoGlot language courses</title>
+<meta name="claude:search" content="NeoGlot, a language-learning prototype with three courses picked from the top bar. Medical English B1–B2: listening to a handover, dictation, pronunciation of medical terms, an anatomy finder on a body diagram, reading about wound healing, a wound classifier, gap fill, ward slang, word parts, error correction, fact or myth and spoken role-plays with patients and colleagues; plus an anatomy atlas, a wound-care page (types, classifications, first-aid steps, a rule-of-nines burn calculator and a wound-description builder) and a page of medical facts. English B1: ten exercise types, a progress dashboard, a motivation page and a how-to-learn page. Polish grammar cases for Belarusian speakers: rules, declension tables, an adaptive drill and typical traps. Styled like a business web app with a dark navy top bar and white cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="in bar1">
+    <a class="logo" href="#" id="logo" aria-label="NeoGlot home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 3h24a1 1 0 0 1 1 1v19a1 1 0 0 1-1 1H14l-7 6v-6H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#fff"/><path d="M10 18V9l8 9V9" fill="none" stroke="#080d1c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="22" cy="17" r="1.8" fill="#080d1c"/></svg>
+      <span class="lt">NeoGlot</span>
+    </a>
+    <span class="sep" aria-hidden="true"></span>
+    <label class="course"><span class="vh">Course</span>
+      <select id="course">
+        <option value="en" lang="en">English · B1</option>
+        <option value="med" lang="en">Medical English · B1–B2</option>
+        <option value="pl" lang="pl">Polski · przypadki</option>
+      </select>
+    </label>
+    <div class="me">
+      <span class="ava" id="ava" aria-hidden="true">EN</span>
+      <span id="me-label">Learner · English B1</span>
+      <button class="out" id="reset" type="button">Reset progress</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Main">
+    <div class="in">
+      <a href="#home" data-v="home" data-c="en">Dashboard</a>
+      <a href="#practice" data-v="practice" data-c="en">Practice</a>
+      <a href="#why-english" data-v="why-english" data-c="en">Why English</a>
+      <a href="#how-to-learn" data-v="how-to-learn" data-c="en">How to learn</a>
+      <a href="#med-home" data-v="med-home" data-c="med" hidden>Dashboard</a>
+      <a href="#med-practice" data-v="med-practice" data-c="med" hidden>Practice</a>
+      <a href="#med-anatomy" data-v="med-anatomy" data-c="med" hidden>Anatomy atlas</a>
+      <a href="#med-wounds" data-v="med-wounds" data-c="med" hidden>Wound care</a>
+      <a href="#med-facts" data-v="med-facts" data-c="med" hidden>Did you know?</a>
+      <a href="#pl-zasady" data-v="pl-zasady" data-c="pl" lang="pl" hidden>Zasady</a>
+      <a href="#pl-koncowki" data-v="pl-koncowki" data-c="pl" lang="pl" hidden>Końcówki</a>
+      <a href="#pl-trening" data-v="pl-trening" data-c="pl" lang="pl" hidden>Trening</a>
+      <a href="#pl-pulapki" data-v="pl-pulapki" data-c="pl" lang="pl" hidden>Pułapki</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<section id="v-home" data-view="home med-home">
+  <h1>Dashboard</h1>
+  <p class="sub" id="home-sub"></p>
+
+  <form class="card form" id="plan">
+    <div class="w2">
+      <label for="f-focus">Focus <em>*</em></label>
+      <select id="f-focus">
+        <option value="balanced">Balanced — a bit of everything</option>
+        <option value="speaking">Speaking and pronunciation</option>
+        <option value="listening">Listening</option>
+        <option value="words">Words, slang and grammar</option>
+      </select>
+    </div>
+    <div class="w2">
+      <label for="f-min">Time today <em>*</em></label>
+      <select id="f-min">
+        <option value="10">10 minutes — 2 exercises</option>
+        <option value="20" selected>20 minutes — 4 exercises</option>
+        <option value="30">30 minutes — 6 exercises</option>
+        <option value="45">45 minutes — 9 exercises</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-date">Date</label>
+      <input type="date" id="f-date">
+    </div>
+    <div class="w3">
+      <label for="f-note">Today I want to be able to…</label>
+      <input type="text" id="f-note" placeholder="e.g. call my landlord without stress">
+    </div>
+    <div style="grid-column:1/-1"><button class="btn" type="submit">Start session</button></div>
+  </form>
+
+  <div class="row-btns sec" style="margin-top:22px">
+    <button class="btn ghost" type="button" id="b-import">Import progress</button>
+    <button class="btn ghost" type="button" id="b-export">Export progress</button>
+  </div>
+  <div class="card dlg" id="io" hidden>
+    <label for="io-text" id="io-label">Progress data</label>
+    <textarea id="io-text" spellcheck="false"></textarea>
+    <div class="acts">
+      <button class="btn" type="button" id="io-go">Copy</button>
+      <button class="btn ghost" type="button" id="io-close">Close</button>
+      <span class="note" id="io-msg"></span>
+    </div>
+  </div>
+
+  <div class="sec" id="why-home"></div>
+
+  <div class="sec">
+    <div class="sh"><h2>Your progress</h2><p>Saved in this browser only. Use Export to keep a copy.</p></div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>Exercises</h2><p>Each takes 3–6 minutes. Retry any time — your best score counts.</p></div>
+    <div class="pills" id="filter">
+      <button type="button" aria-pressed="true" data-f="all">All</button>
+      <button type="button" aria-pressed="false" data-f="todo">To do</button>
+      <button type="button" aria-pressed="false" data-f="done">Done</button>
+    </div>
+    <div class="list" id="units"></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section id="v-practice" data-view="practice med-practice" hidden>
+  <h1>Practice</h1>
+  <p class="sub">Pick any number, or follow your session on the right.</p>
+  <nav class="steps" id="steps" aria-label="Exercises"></nav>
+  <div class="prac">
+    <article class="card ex" id="ex"></article>
+    <aside>
+      <div class="card" id="about"></div>
+      <div class="card" id="session" hidden></div>
+      <div class="card" id="voice"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- WHY ENGLISH -->
+<section id="v-why-english" data-view="why-english" hidden>
+  <h1>Why English</h1>
+  <p class="sub">Motivation fades. A clear reason, a realistic plan and small wins keep you going.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Find your why</h2>
+      <p class="note">Pick everything that is true for you. People who name a concrete reason stick with learning longer.</p>
+      <div class="chipset" id="why-picks"></div>
+      <label for="why-goal">In six months I want to…</label>
+      <input type="text" id="why-goal" placeholder="lead a meeting in English without notes">
+      <div class="acts"><button class="btn" type="button" id="why-save">Save my why</button><span class="note" id="why-msg"></span></div>
+    </div>
+    <div class="whycard">
+      <span class="note">Your why card — it also appears on your dashboard</span>
+      <q id="why-card">Pick a reason on the left to build your sentence.</q>
+      <span class="note">Read it before every session. It takes three seconds.</span>
+    </div>
+  </div>
+
+  <div class="card sec">
+    <h2>How long until B2?</h2>
+    <p class="note">Cambridge English estimates about 500–600 guided learning hours to reach B2 and about 350–400 for B1, so the step from B1 to B2 takes roughly 150–200 hours. This calculator uses 180. Time spent living in English — work chats, podcasts, series — comes on top and speeds things up.</p>
+    <div class="grid2" style="margin-top:14px">
+      <div>
+        <div class="range"><div><label for="r-min" style="margin:0">Minutes a day</label><b id="r-min-v"></b></div><input type="range" id="r-min" min="5" max="90" step="5" value="30"></div>
+        <div class="range"><div><label for="r-days" style="margin:0">Days a week</label><b id="r-days-v"></b></div><input type="range" id="r-days" min="1" max="7" step="1" value="6"></div>
+        <div class="chipset" id="boosts"></div>
+      </div>
+      <div>
+        <span class="note">Your estimate</span>
+        <div class="kpi" id="eta"></div>
+        <p class="note" id="eta-sub" style="margin-top:4px"></p>
+      </div>
+    </div>
+    <div class="bars" id="eta-bars" style="margin-top:12px"></div>
+  </div>
+
+  <div class="grid2 sec">
+    <div class="card">
+      <h2>What you can already do</h2>
+      <p class="note">Tick what is true today. Descriptions follow the CEFR levels in plain words.</p>
+      <div class="meter"><i id="can-meter"></i></div>
+      <div class="checks" id="can"></div>
+    </div>
+    <div class="card">
+      <h2>Myths that slow people down</h2>
+      <div id="myths"></div>
+    </div>
+  </div>
+
+  <div class="grid2 sec">
+    <div class="card">
+      <h2>Your last five weeks</h2>
+      <p class="note">Green days are days you practised. Rule of thumb: never miss two days in a row.</p>
+      <div class="cal" id="cal" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Small wins</h2>
+      <p class="note">Progress you can see keeps motivation alive.</p>
+      <div class="miles" id="miles" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO LEARN -->
+<section id="v-how-to-learn" data-view="how-to-learn" hidden>
+  <h1>How to learn</h1>
+  <p class="sub">Less time, better methods. Here is what research on memory and language learning says — and how this course uses it.</p>
+
+  <div class="card">
+    <div class="ex-head"><h2>Why you forget — and how to stop it</h2><span class="legend-num" id="curve-num"></span></div>
+    <p class="note">Without review, a new word fades within days. Each review at the right moment makes memory stronger and the curve flatter. Click the days to add or remove reviews. Simplified model for illustration, after Ebbinghaus.</p>
+    <div class="pills" id="curve-days"></div>
+    <svg class="curve" id="curve" role="img" aria-label="Forgetting curve with reviews"></svg>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>Seven principles that work</h2><p>Every exercise in this course is built on at least one of them.</p></div>
+    <div class="grid3" id="principles"></div>
+  </div>
+
+  <div class="grid2 sec">
+    <div class="card">
+      <div class="ex-head"><h2>Try spaced repetition</h2><span class="note" id="fc-count"></span></div>
+      <div class="flash" id="fc"></div>
+      <div class="acts" id="fc-acts"></div>
+      <p class="note" style="margin-top:14px">Boxes: a card moves right when you know it, back to box 1 when you forget. Box 1 is reviewed daily, box 5 monthly.</p>
+      <div class="boxes" id="fc-boxes"></div>
+    </div>
+    <div class="card">
+      <h2>Build your daily routine</h2>
+      <p class="note">A good session moves from easy to hard: review, input, output, accuracy.</p>
+      <div class="pills" id="rt-min"></div>
+      <div class="chipset" id="rt-acts"></div>
+      <div class="timeline" id="rt-line"></div>
+      <ol class="steps-list" id="rt-list"></ol>
+    </div>
+  </div>
+
+  <div class="card sec">
+    <h2>What is slowing you down?</h2>
+    <p class="note">Four quick questions. You'll get the three exercises that will help you most.</p>
+    <div id="diag" style="margin-top:12px"></div>
+    <div id="diag-out"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>Traps for Slavic speakers</h2><p>Your language is a head start — thousands of shared words. These are the places where it pulls you the wrong way.</p></div>
+    <div class="list" id="traps"></div>
+  </div>
+</section>
+
+<!-- ===== COURSE: MEDICAL ENGLISH (dashboard and practice are shared with the English course above) ===== -->
+<div id="med-course">
+<section id="v-med-anatomy" data-view="med-anatomy" hidden>
+  <h1>Anatomy atlas</h1>
+  <p class="sub">Click a point to hear the medical word, the everyday word and an example. The figure faces you, so the patient’s right side is on your left.</p>
+  <div class="atlas">
+    <div class="card">
+      <div class="pills tight" id="md-layers" aria-label="Layer"></div>
+      <div class="body-wrap" id="md-body"></div>
+    </div>
+    <div class="card" id="md-detail"></div>
+  </div>
+  <div class="card sec">
+    <h2>Directions on the body</h2>
+    <p class="note">Always from the patient’s point of view, standing in the anatomical position: facing you, arms at the sides, palms forward.</p>
+    <div class="list" id="md-dirs" style="margin-top:12px"></div>
+    <div class="ex-head" style="margin:22px 0 8px"><h3 style="margin:0">Quick check</h3><span class="note" id="md-dq-score"></span><button class="btn ghost sm push" type="button" id="md-dq-reset">Start again</button></div>
+    <div id="md-dq"></div>
+  </div>
+  <div class="card sec">
+    <h2>What patients say — what you write</h2>
+    <p class="note">Use the everyday word with patients and the medical word in notes and handovers.</p>
+    <div class="scroll"><table class="tbl" id="md-lay" style="margin-top:8px"></table></div>
+  </div>
+</section>
+
+<section id="v-med-wounds" data-view="med-wounds" hidden>
+  <h1>Wound care</h1>
+  <p class="sub">Types, classifications and first steps — the words you need to assess, treat and describe a wound. Simplified for language learning; follow your local clinical guidelines.</p>
+  <div class="sh"><h2>Types of wounds</h2><p>Each card: what it is, a typical cause and the first steps. <a href="#med-ex-6">Practise: Wound classifier</a></p></div>
+  <div class="grid2" id="wd-types"></div>
+  <div class="card sec">
+    <h2>Classification</h2>
+    <div class="pills" id="wd-tabs"></div>
+    <div id="wd-class"></div>
+  </div>
+  <div class="grid2 sec">
+    <div class="card">
+      <div class="ex-head" style="margin:0"><h2>First aid for a bleeding cut</h2><button class="btn ghost sm" type="button" id="wd-seq-new">Shuffle</button></div>
+      <p class="note">Put the steps in the right order: click the next step each time.</p>
+      <ol class="steps-list" id="wd-done" style="margin-top:12px"></ol>
+      <div class="opts one" id="wd-left"></div>
+      <div id="wd-seq-msg" style="margin-top:10px"></div>
+      <div class="acts"><button class="btn ghost" type="button" id="wd-seq-say" hidden>Listen to all the steps</button></div>
+    </div>
+    <div class="card">
+      <div class="ex-head" style="margin:0"><h2>Burns: the rule of nines</h2><button class="btn ghost sm" type="button" id="wd-nines-clear">Clear</button></div>
+      <p class="note">For adults: estimate how much of the body surface is burnt. Count partial- and full-thickness burns only, not simple redness. For small burns, the patient’s palm with fingers is about 1%.</p>
+      <div class="nines">
+        <div class="body-wrap" id="wd-nbody"></div>
+        <div><div class="checks" id="wd-nines"></div>
+          <div class="kpi" id="wd-tbsa" style="margin-top:14px">0%</div><p class="note" id="wd-tbsa-s" style="margin:4px 0 0"></p></div>
+      </div>
+    </div>
+  </div>
+  <div class="card sec">
+    <h2>Describe a wound</h2>
+    <p class="note">Choose the details. You get a short clinical note for colleagues and a plain-English version for the patient — read both out loud.</p>
+    <div class="form" id="wd-form" style="margin-top:14px">
+      <div><label for="wd-type">Type</label><select id="wd-type"></select></div>
+      <div><label for="wd-side">Side</label><select id="wd-side"></select></div>
+      <div><label for="wd-aspect">Aspect</label><select id="wd-aspect"></select></div>
+      <div><label for="wd-site">Site</label><select id="wd-site"></select></div>
+      <div><label for="wd-len">Length (cm)</label><input type="text" inputmode="decimal" id="wd-len" value="4"></div>
+      <div><label for="wd-wid">Width (cm)</label><input type="text" inputmode="decimal" id="wd-wid" value="1"></div>
+      <div><label for="wd-edges">Edges</label><select id="wd-edges"></select></div>
+      <div><label for="wd-bed">Wound bed</label><select id="wd-bed"></select></div>
+      <div><label for="wd-exu">Exudate</label><select id="wd-exu"></select></div>
+      <div><label for="wd-skin">Surrounding skin</label><select id="wd-skin"></select></div>
+      <div class="w2"><label for="wd-pain">Pain <span class="note" id="wd-pain-v"></span></label><input type="range" id="wd-pain" min="0" max="10" value="3"></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="scene" style="margin:0;align-items:center"><div style="flex:1"><span class="note">Clinical note</span><p id="wd-note" style="font-size:16px"></p></div><button class="btn ghost sm" type="button" data-say-from="wd-note" aria-label="Listen"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+      <div class="scene" style="margin:0;align-items:center"><div style="flex:1"><span class="note">To the patient</span><p id="wd-plain" style="font-size:16px;font-weight:500"></p></div><button class="btn ghost sm" type="button" data-say-from="wd-plain" aria-label="Listen"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-med-facts" data-view="med-facts" hidden>
+  <h1>Did you know?</h1>
+  <p class="sub">Short facts about the body, wounds, the history of medicine and medical words — each one full of useful vocabulary. Press play to hear it.</p>
+  <div class="row-btns"><div class="pills" id="fa-filter" style="margin:0"></div><button class="btn" type="button" id="fa-random">Surprise me</button><a class="btn ghost" href="#med-ex-11">Quiz: Fact or myth?</a></div>
+  <div class="grid3 sec" id="fa-list" style="margin-top:18px"></div>
+</section>
+</div>
+
+<!-- ===== COURSE 2: POLSKI · PRZYPADKI ===== -->
+<div id="pl-course" lang="pl">
+<section data-view="pl-zasady" hidden>
+  <h1>Zasady: siedem przypadków</h1>
+  <p class="sub">Przymiotnik i rzeczownik w siedmiu przypadkach — najpierw reguła, potem trening. Z porównaniem do języka białoruskiego.</p>
+    <div class="grid2">
+      <div class="card">
+        <h2>Jak powstaje końcówka</h2>
+        <p class="note">Polski ma 7 przypadków, tak jak białoruski (<span lang="be">6 склонаў і клічная форма</span>). Końcówka zależy od trzech rzeczy:</p>
+        <ol class="steps-list" style="margin-top:10px">
+          <li><b>Przypadek</b><span>Znajdź słowo, które go wybiera: <i>nie mam</i> → dopełniacz, <i>z</i> → narzędnik, <i>o</i> → miejscownik.</span></li>
+          <li><b>Rodzaj</b><span>Polski ma pięć rodzajów: męskoosobowy, męskożywotny, męskorzeczowy, żeński i nijaki.</span></li>
+          <li><b>Liczba</b><span>W liczbie mnogiej są tylko dwie grupy: męskoosobowa (mężczyźni) i cała reszta.</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Pięć rodzajów — największa różnica</h2>
+        <p class="note">Rodzaj męski dzieli się na osoby, zwierzęta i rzeczy. Widać to w bierniku i w liczbie mnogiej.</p>
+        <div class="scroll"><table class="tbl" style="margin-top:8px">
+          <thead><tr><th>Rodzaj</th><th>Mianownik</th><th>Biernik (widzę…)</th><th>Liczba mnoga</th></tr></thead>
+          <tbody>
+            <tr><th>męskoosobowy</th><td>nowy student</td><td>now<b class="e">ego</b> student<b class="e">a</b></td><td>now<b class="e">i</b> studen<b class="e">ci</b></td></tr>
+            <tr><th>męskożywotny</th><td>mały kot</td><td>mał<b class="e">ego</b> kot<b class="e">a</b></td><td>mał<b class="e">e</b> kot<b class="e">y</b></td></tr>
+            <tr><th>męskorzeczowy</th><td>nowy stół</td><td>nowy stół</td><td>now<b class="e">e</b> sto<b class="e">ły</b></td></tr>
+            <tr><th>żeński</th><td>nowa książka</td><td>now<b class="e">ą</b> książk<b class="e">ę</b></td><td>now<b class="e">e</b> książk<b class="e">i</b></td></tr>
+            <tr><th>nijaki</th><td>nowe okno</td><td>nowe okno</td><td>now<b class="e">e</b> okn<b class="e">a</b></td></tr>
+          </tbody>
+        </table></div>
+        <p class="note" style="margin-top:10px" lang="be">Па-беларуску: «новыя студэнты» і «новыя каты» — адна форма. Па-польску мужчыны маюць сваю: nowi studenci, але nowe koty.</p>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh"><h2>Siedem przypadków</h2><p>Pytanie, użycie, typowe słowa i przykład — po polsku i po białorusku. Przycisk „Ćwicz” uruchamia trening tylko tego przypadku.</p></div>
+      <div class="grid2" id="pl-cases"></div>
+    </div>
+</section>
+
+<section data-view="pl-koncowki" hidden>
+  <h1>Końcówki</h1>
+  <p class="sub">Pełna odmiana dowolnej pary przymiotnik + rzeczownik i ściągawka końcówek.</p>
+    <div class="card">
+      <h2>Odmiana: przymiotnik + rzeczownik</h2>
+      <p class="note">Wybierz dowolną parę. Końcówki są zaznaczone kolorem. Kliknij komórkę, żeby ją usłyszeć. W trybie „Ukryj końcówki” najpierw powiedz formę, potem kliknij i sprawdź.</p>
+      <div class="form f3" style="margin-top:14px">
+        <div><label for="pl-adj">Przymiotnik</label><select id="pl-adj"></select></div>
+        <div><label for="pl-noun">Rzeczownik</label><select id="pl-noun"></select></div>
+        <div style="align-self:end"><button class="btn ghost" type="button" id="pl-hide" style="width:100%">Ukryj końcówki</button></div>
+      </div>
+      <p class="note" id="pl-gnote" style="margin-top:10px"></p>
+      <div class="focus" id="pl-focus" hidden></div>
+      <div class="scroll"><table class="tbl" id="pl-decl"></table></div>
+    </div>
+    <div class="stack sec">
+      <div class="card">
+        <h2>Końcówki przymiotników</h2>
+        <p class="note" id="pl-adjnote"></p>
+        <div class="scroll"><table class="tbl wide" id="pl-adjtab" style="margin-top:8px"></table></div>
+      </div>
+      <div class="card" id="pl-endcard">
+        <h2>Typowe końcówki rzeczowników</h2>
+        <p class="note">Kliknij końcówkę: w tabelach powyżej pojawi się rzeczownik z tą końcówką, a pasujące formy zostaną zaznaczone. Kliknij ponownie, żeby zobaczyć kolejny przykład.</p>
+        <p class="note" style="margin-top:4px">* ze zmianą spółgłoski: t→ci, d→dzi, r→rz, ł→l, k→c, g→dz (studencie, sąsiedzie, siostrze, stole, książce, koledze).</p>
+        <div class="scroll"><table class="tbl wide" id="pl-endtab" style="margin-top:8px"></table></div>
+      </div>
+    </div>
+</section>
+
+<section data-view="pl-trening" hidden>
+  <h1>Trening</h1>
+  <p class="sub">Wstaw przymiotnik i rzeczownik w odpowiedniej formie. Trening dopasowuje się do Twoich błędów.</p>
+    <div class="prac">
+      <div>
+        <div class="card" id="pl-set">
+          <div class="set-row" id="pl-only" hidden></div>
+          <div class="set-row"><span class="note">Przypadki</span><div class="pills tight" data-k="cases"></div></div>
+          <div class="set-row"><span class="note">Rodzaje</span><div class="pills tight" data-k="g"></div></div>
+          <div class="set-row"><span class="note">Liczba</span><div class="pills tight" data-k="nb"></div></div>
+          <div class="set-row"><span class="note">Tryb</span><div class="pills tight" data-k="mode"></div></div>
+        </div>
+        <article class="card ex" id="pl-ex" style="margin-top:16px"></article>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Twoje wyniki</h3>
+          <p class="note" style="margin-bottom:10px">Trening częściej wybiera przypadki, w których robisz błędy. Błędne zdania wracają po trzech pytaniach.</p>
+          <div class="bars cases" id="pl-stats"></div>
+        </div>
+        <div class="card">
+          <h3>Jak ćwiczyć</h3>
+          <p>Zacznij od jednego przypadku w trybie „Wybierz”. Potem przejdź na „Wpisz”, a na końcu mieszaj wszystkie przypadki i obie liczby. Mów odpowiedź na głos, zanim ją wpiszesz.</p>
+          <p class="note" id="pl-voice" hidden style="margin-top:8px">Brak polskiego głosu w systemie. Windows: Ustawienia → Czas i język → Mowa → dodaj język polski.</p>
+        </div>
+      </aside>
+    </div>
+</section>
+
+<section data-view="pl-pulapki" hidden>
+  <h1>Pułapki</h1>
+  <p class="sub">Typowe błędy osób mówiących po białorusku: te same słowa, inny przypadek albo przyimek.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="ex-head" style="margin:0"><h2>Wybierz poprawne zdanie po polsku</h2><button class="btn ghost sm" type="button" id="pl-trap-reset">Od nowa</button></div>
+      <p class="note" style="margin:6px 0 0" id="pl-trap-score"></p>
+    </div>
+    <div class="list" id="pl-trap-list"></div>
+</section>
+</div>
+</main>
+<p class="foot" id="foot">Prototype. Texts, names and dialogues are sample content written for practice. Voice recognition works in Chrome and Edge.</p>
+
+<script src="js/data.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/polish-data.js"></script>
+<script src="js/polish.js"></script>
+<script src="js/med-data.js"></script>
+<script src="js/med.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
