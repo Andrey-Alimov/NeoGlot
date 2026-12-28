@@ -3,7 +3,7 @@
 NeoGlot (from *neo*, new, and Greek *glōtta*, tongue or language, as in *polyglot*) is a static, no-build prototype of interactive language courses. Pick the course in the top bar:
 
 - **English · B1**: a B1 English course aimed at Slavic-speaking newcomers in Poland. It mixes global topics with modern English and slang.
-- **Medical English · B1–B2**: English for healthcare work, focused on anatomy and on classifying and handling wounds. This is the course a first-time visitor sees.
+- **Medical English · A1, A2, B1, B2 and Professional**: five separate courses for healthcare students and staff, built around an illustrated A4 notebook. A first-time visitor starts at A1.
 - **Polski · przypadki**: a Polish grammar-case trainer for Belarusian speakers, with adjectives and nouns in all seven cases.
 
 Each course has its own tabs, progress and reset button. After the first visit, NeoGlot opens the course you used last.
@@ -52,32 +52,60 @@ The first deploy asks you to sign in to the Cloudflare account that owns neogene
 9. **Spot the error**: classic mistakes such as *I am agree*, *I have 28 years* and *depends of*.
 10. **Role-play**: real situations (immigration office, landlord, job interview, small talk). You speak or type an answer and get a checklist of key phrases. The published version can also give corrections from Claude.
 
-## Course 2: Medical English · B1–B2
+## Course 2: Medical English, five levels
 
-This course uses the same dashboard and practice pages as English · B1, with its own content and progress, and adds three reference pages. Its medical content is simplified for language learning and is not clinical guidance.
+Each level is a separate course with its own content, progress and reset button. They share the dashboard and practice pages with English · B1. The medical content and the drawings are simplified for language learning and are not clinical guidance.
+
+| Level | Theme | Topics |
+|---|---|---|
+| A1 | First words | body, face, skin, blood and cells, operating room, organs |
+| A2 | How the body works | skeleton, heart, skin layers, cell, surgical instruments, digestion |
+| B1 | With the patient | muscles and joints, breathing, skin lesions, blood smear, wounds, kidneys |
+| B2 | Working in a team | heart in cross-section, arteries, skin conditions, tissue types, closing a wound, brain |
+| Professional | Clinical practice | nerve, biliary tree, skin tumours, pathology report, laparoscopy, spine |
+
+In the addresses below, `<lv>` is `a1`, `a2`, `b1`, `b2` or `pro`.
 
 | View | Hash | What it does |
 |---|---|---|
-| Dashboard | `#med-home` | Same as the English dashboard, plus a "Did you know?" fact that changes every day |
-| Practice | `#med-practice`, `#med-ex-1` … `#med-ex-12` | Twelve exercises (below) |
-| Anatomy atlas | `#med-anatomy` | Clickable body figure with two layers (bones and regions: 18 points; organs: 11 points). Each point shows the medical term, the everyday word, the adjective, the pronunciation and an example. Also: directions on the body (anterior, distal and so on) with a quiz, and a medical-word to everyday-word table. |
-| Wound care | `#med-wounds` | 8 wound types, classification tables (burn depth, contamination, healing intention, pressure ulcers), a first-aid ordering task, a rule-of-nines burn calculator on a clickable figure, and a wound-description builder that writes a clinical note and a plain-English version for the patient |
-| Did you know? | `#med-facts` | 25 short facts about anatomy, wounds, the history of medicine and medical words, with a topic filter and "Surprise me" |
+| Dashboard | `#med-<lv>-home` | Level ladder, the six topics with their progress, session planner, exercises |
+| Notebook | `#med-<lv>-notebook`, `#med-<lv>-unit-1` … `unit-6` | Five A4 pages per topic (below) |
+| Practice | `#med-<lv>-practice`, `#med-<lv>-ex-1` … | Ten or eleven exercises |
+| Picture dictionary | `#med-<lv>-words` | All 48 words with a picture, transcription and Cambridge Dictionary link. B1 and above add directions on the body and a table of everyday and medical words. |
+| Wound lab | `#med-b1-wounds`, `#med-b2-wounds` | Wound types, classification tables, first-aid order, rule-of-nines calculator and wound-description builder (B1 and B2 only) |
+| Did you know? | `#med-<lv>-facts` | One fact per topic with a TED-Ed video |
 
-### The twelve exercises
+Links to the earlier single B1–B2 course (`#med-home`, `#med-anatomy` and so on) open the matching B1 page.
 
-1. **Listening**: a nurse hands over a patient with a forearm cut to a doctor. Audio only; the transcript opens after you check your answers.
-2. **Dictation**: six clinical sentences. British and American spellings are both accepted.
-3. **Pronunciation**: shadowing hard words such as haemorrhage, oedema and anaesthetic.
-4. **Anatomy finder**: click the named body part on the figure. A second try scores half a point.
-5. **Reading**: a patient leaflet about how a wound heals.
-6. **Wound classifier**: sort ten short cases into abrasion, laceration, incision, puncture, avulsion, contusion or burn.
-7. **Gap fill**: cleaning and closing a cut.
-8. **Slang match**: ward slang and the everyday words patients use.
-9. **Word parts**: build medical words from Greek and Latin parts (-itis, -ectomy and so on).
-10. **Fix the mistake**: errors that Slavic speakers often make at work, such as *bleeding very strong* and *make an injection*.
-11. **Fact or myth?**: ten statements about the body and first aid.
-12. **Real-life conversations**: a cut hand, wound care at discharge, an SBAR phone call to a doctor, and explaining stitches before a procedure.
+### The notebook
+
+Every topic has the same five pages:
+
+1. **Picture**: goals, a numbered drawing, its legend and "Did you know?" with a TED-Ed link.
+2. **Words and pictures**: for each of the eight words a close-up, British transcription, a "say it" respelling, the Latin name with its transcription, a meaning, an example and a Cambridge Dictionary link.
+3. **Reading and language**: a text, three questions and one grammar or communication point.
+4. **Tasks**: Individual practice, Group activities and a Teacher-guided task, plus an answer key and space for notes.
+5. **Label it and draw it**: label the picture, then "Draw it yourself!" on a drawing pad.
+
+Colours show the subject: dermatology is beige, histology green, surgery red. Anatomy depends on the body system: for example heart and vessels are pink, the nervous system is violet and digestion is orange.
+
+"Print this topic (A4)" prints one sheet per page, with writing lines instead of the form fields. Closed teacher's notes and answers aren't printed; tick "Show teacher's notes and answers" to include them. The paper stays light in dark mode.
+
+### The exercises
+
+Picture finder, Word match, Listening, Pronunciation, Dictation, Gap fill, Word order (A1–B1), Word parts (A2 and above), Fix the mistake, Fact or myth? and Conversations. Picture finder, Word match, Pronunciation and Dictation draw new words from the level each time.
+
+### Medical course files
+
+`js/med/a1.js` … `pro.js` each set `MED_LEVELS[<lv>]`: the level's texts, `units` (six topics) and `ex` (the exercise content). Optional flags: `lab` shows the Wound lab, `ref` shows the reference tables in the dictionary.
+
+A topic has `s` (subject: `derm`, `hist`, `surg`, `anat`), `sys` and `c` (body system and its colour, anatomy only), `t` (title), `scene` (a drawing in `pics.js`), `can`, `terms`, `say`, `read`, `lang`, `ind` / `grp` / `tch` (tasks), `draw` and `fact` (text, TED-Ed address, title).
+
+A term is `[picture part, English term, British IPA, say it, Latin name, meaning, example, Cambridge entry]`. Leave out the last item when the entry has the same name. Mark the stressed vowel of the Latin name with an acute (`cáput`): `course.js` builds the transcription from it, in the traditional school pronunciation used in Central and Eastern Europe.
+
+A drawing in `pics.js` has a size, a background and named `parts`: `[SVG, x, y, markerX, markerY]`. The first point is on the part, the second is where its number stands.
+
+Text on a sheet has to fit one A4 page. After editing a topic, check the print preview: it should show five pages.
 
 ## Course 3: Polski · przypadki
 
@@ -97,14 +125,18 @@ The old `#polski` link still opens Zasady.
 - `js/data.js`: English course content. Edit this file to add items or units.
 - `js/speech.js`: voice layer. Locally it uses the Web Speech API. Inside a Claude artifact it uses the platform's dictation, voice (TTS) and Claude capabilities.
 - `js/app.js`: course switcher, router, the exercise engines that English and Medical English share, and the English interactive pages
-- `js/med-data.js`: Medical English content: the twelve exercises, the body points of the atlas, the wound types and tables, and the facts
-- `js/med.js`: the body figure (SVG) and the Anatomy atlas, Wound care and Did you know? pages
+- `css/med.css`: the Medical English notebook, picture dictionary and A4 print layout
+- `js/med/a1.js`, `a2.js`, `b1.js`, `b2.js`, `pro.js`: the content of the five medical levels
+- `js/med/pics.js`: 29 drawings (SVG) with named parts
+- `js/med/course.js`: builds the notebook, the picture dictionary, the facts page and the exercises from the level files
+- `js/med-data.js`, `js/med.js`: the Wound lab, directions on the body and the everyday-word table
 - `js/polish-data.js`: Polish case content: 32 nouns with all 14 forms written out by hand, 25 adjectives, 39 sentence frames and 15 traps
 - `js/polish.js`: Polish course logic. Adjective forms follow the rules; noun forms come from the data. The noun-endings table is defined in `ENDS`: each ending has a test, and the nouns whose real form passes it become its examples. An ending with no example in the data is shown as plain text.
 
-Progress is saved in `localStorage`, so it stays in one browser. Use Export on the English or Medical English dashboard to keep a copy. The English and Polish keys still carry the project's earlier name, so progress saved before the rename keeps loading:
+Progress is saved in `localStorage`, so it stays in one browser. Use Export on the English and Medical English dashboards to keep a copy. The English and Polish keys still carry the project's earlier name, so progress saved before the rename keeps loading:
 
 - `neoenglish.v1`: English progress
-- `neoglot.med.v1`: Medical English progress
+- `neoglot.med-a1.v1` … `neoglot.med-pro.v1`: progress, notes and drawings for each Medical English level
+- `neoglot.med.v1`: progress of the earlier B1–B2 course. It is no longer read, but it is not deleted either.
 - `neoenglish.pl.v1`: Polish progress
 - `neoglot.ui.v1`: the last course and the last view in each course

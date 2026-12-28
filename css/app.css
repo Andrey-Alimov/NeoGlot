@@ -262,7 +262,6 @@ details p{margin:0 0 12px 32px;color:var(--soft)}
 .trap s{color:var(--bad);text-decoration-thickness:1px}
 .trap span{color:var(--ok);font-weight:600}
 @media(max-width:620px){.trap{grid-template-columns:minmax(0,1fr)}}
-.dlg{margin-top:14px}
 .foot{max-width:1100px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--muted)}
 .nomic .need-mic{display:none!important}
 body:not(.nomic) .no-mic{display:none!important}
@@ -300,7 +299,7 @@ b.e{color:var(--info);font-weight:700}
 .tbl.wide th,.tbl.wide td{padding:10px 14px}
 #pl-adjtab td{white-space:nowrap}
 @media(max-width:820px){.tbl.wide th,.tbl.wide td{padding:8px 8px}}
-@media(max-width:640px){.card{padding:14px}.tbl{font-size:14px}.tbl th,.tbl td{padding:8px 4px}.tbl thead th,.tbl tbody th{white-space:normal}.tbl td.ph{font-size:14px}.course{flex:0 1 auto}}
+@media(max-width:640px){.card{padding:14px}.tbl{font-size:14px}.tbl th,.tbl td{padding:8px 4px}.tbl thead th,.tbl tbody th{white-space:normal}.tbl td.ph{font-size:14px}.course{flex:0 1 auto}.course select{width:100%;min-width:0}.me{flex:none}}
 a.out{display:inline-flex;align-items:center;text-decoration:none}
 /* clickable endings + highlights in the Końcówki tables */
 .lnk{border:0;background:none;padding:1px 3px;margin:0 -2px;border-radius:4px;font:inherit;font-weight:700;color:var(--info);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
@@ -318,7 +317,7 @@ a.out{display:inline-flex;align-items:center;text-decoration:none}
 .only{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #pl-set.only .set-row:not(#pl-only){opacity:.5}
 .form.f3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:820px){.form.f3{grid-template-columns:minmax(0,1fr)}}
-/* ---------- Medical English: body diagram, atlas, wound care, facts ---------- */
+/* ---------- Medical English: wound lab (the notebook is in med.css) ---------- */
 .body-wrap{display:flex;justify-content:center;padding:6px 0}
 svg.body{width:100%;max-width:290px;height:auto;--fig:light-dark(#dfe5ee,#27314a);--burn:light-dark(#f59e0b,#d97706);overflow:visible}
 svg.body .fig *{fill:var(--fig);stroke:var(--fig)}
@@ -331,34 +330,9 @@ svg.body .part:focus{outline:none}
 svg.body .part:focus-visible *{stroke:var(--focus)}
 svg.body .mid{stroke:var(--field);stroke-dasharray:3 5;stroke-width:1}
 svg.body .side{font-size:12px;font-weight:700;fill:var(--muted)}
-svg.body .pt{cursor:pointer}
-svg.body .pt:focus{outline:none}
-svg.body .pt .dot{fill:var(--info);stroke:var(--card);stroke-width:2}
-svg.body .pt .halo{fill:var(--info);opacity:.16}
-svg.body .pt:hover .halo,svg.body .pt:focus-visible .halo{opacity:.45}
-svg.body .pt:focus-visible .dot{stroke:var(--focus);stroke-width:2.5}
-svg.body .pt.sel .dot{fill:var(--warn)}
-svg.body .pt.sel .halo{fill:var(--warn);opacity:.35}
-svg.body .pt.right .dot{fill:var(--ok)}
-svg.body .pt.right .halo{fill:var(--ok);opacity:.35}
-svg.body .pt.wrong .dot{fill:var(--bad)}
-svg.body .pt.wrong .halo{fill:var(--bad);opacity:.25}
-svg.body .lbl{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
-.atlas{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
-@media(max-width:820px){.atlas{grid-template-columns:minmax(0,1fr)}}
-.term-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.term-h h2{font-size:26px;text-transform:none}
-.dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;margin:14px 0}
-.dl dt{color:var(--muted);font-size:14px}
-.dl dd{margin:0}
-@media(max-width:520px){.dl{grid-template-columns:minmax(0,1fr);gap:2px}.dl dd{margin-bottom:8px}}
 .wtype{display:flex;flex-direction:column;gap:8px}
 .opts.one{grid-template-columns:minmax(0,1fr)}
 .nines{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}
 .nines .check{padding:7px 10px;font-size:14px;align-items:center}
 .nines .check input{margin-top:0}
 @media(max-width:520px){.nines{grid-template-columns:minmax(0,1fr)}.nines .body-wrap svg{max-width:170px}}
-.fact{display:flex;flex-direction:column;gap:6px}
-.fact h3{margin:0}
-.fact p{margin:0;flex:1;font-size:15px}
-.fact.hot{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn-bg)}

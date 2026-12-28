@@ -1,8 +1,9 @@
 {
-/* Two courses share this engine (dashboard, practice shell, exercise types): English B1 and Medical English.
+/* English B1 and the five Medical English courses share this engine (dashboard, practice shell, exercise types).
    useTrack() swaps the active data set and its saved progress. */
 const SP = window.Speech;
-const TRACKS = { en: { data: window.COURSE, key: 'neoenglish.v1' }, med: { data: window.MED, key: 'neoglot.med.v1' } };
+const MC = window.MedCourse;
+const TRACKS = { en: { data: window.COURSE, key: 'neoenglish.v1' }, ...Object.fromEntries(Object.entries(MC.tracks).map(([k, data]) => [k, { data, key: `neoglot.${k}.v1` }])) };
 let track = 'en', C = TRACKS.en.data, EX = C.exercises;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -25,19 +26,20 @@ const I = {
 };
 
 /* ---------- storage (this browser only) ---------- */
-const fresh = () => ({ results: {}, activity: {}, why: { picks: [], goal: '' }, can: {}, srs: {}, fcReviews: 0, routine: { min: 20, off: [] }, diag: {}, plan: { focus: 'balanced', min: '20', note: '' }, session: null, last: 1, voice: 0 });
+const fresh = () => ({ results: {}, activity: {}, why: { picks: [], goal: '' }, can: {}, srs: {}, fcReviews: 0, routine: { min: 20, off: [] }, diag: {}, plan: { focus: 'balanced', min: '20', note: '' }, session: null, last: 1, voice: 0, nb: {} });
 const load = () => { try { const v = JSON.parse(localStorage.getItem(TRACKS[track].key) || 'null'); return v && typeof v === 'object' ? Object.assign(fresh(), v) : fresh(); } catch (e) { return fresh(); } };
 let S = load();
 const save = () => { try { localStorage.setItem(TRACKS[track].key, JSON.stringify(S)); } catch (e) {} };
 function useTrack(t) { if (t === track || !TRACKS[t]) return; track = t; C = TRACKS[t].data; EX = C.exercises; S = load(); }
-const exHash = id => `#${track === 'med' ? 'med-' : ''}ex-${id}`;
+const isMed = c => c.startsWith('med-');
+const exHash = id => `#${isMed(track) ? track + '-' : ''}ex-${id}`;
 const act = (n = 1) => { const k = today(); S.activity[k] = (S.activity[k] || 0) + n; save(); };
 const streak = () => { const d = new Date(); if (!S.activity[dkey(d)]) d.setDate(d.getDate() - 1); let n = 0; while (S.activity[dkey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; };
 
 /* ---------- comparing what was said / typed with the target ---------- */
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const CON = { "i'm": 'i am', "i've": 'i have', "i'll": 'i will', "i'd": 'i would', "you're": 'you are', "we're": 'we are', "they're": 'they are', "it's": 'it is', "that's": 'that is', "what's": 'what is', "there's": 'there is', "he's": 'he is', "she's": 'she is', "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "haven't": 'have not', "hasn't": 'has not', "can't": 'can not', cannot: 'can not', "won't": 'will not', "let's": 'let us' };
-const VAR = { center: 'centre', color: 'colour', favorite: 'favourite', okay: 'ok', hemorrhage: 'haemorrhage', edema: 'oedema', anesthetic: 'anaesthetic', hematoma: 'haematoma', anemia: 'anaemia', esophagus: 'oesophagus', diarrhea: 'diarrhoea', pediatric: 'paediatric', orthopedic: 'orthopaedic' };
+const VAR = { center: 'centre', color: 'colour', favorite: 'favourite', okay: 'ok', hemorrhage: 'haemorrhage', edema: 'oedema', anesthetic: 'anaesthetic', hematoma: 'haematoma', anemia: 'anaemia', esophagus: 'oesophagus', diarrhea: 'diarrhoea', pediatric: 'paediatric', orthopedic: 'orthopaedic', cecum: 'caecum', nevus: 'naevus', fiber: 'fibre', fibers: 'fibres' };
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`´]/g, "'")
   .replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean)
   .flatMap(w => { w = w.replace(/^'+|'+$/g, ''); if (/^\d+$/.test(w) && +w < NUM.length) w = NUM[+w]; w = VAR[w] || w; return (CON[w] || w).split(' '); })
@@ -86,20 +88,21 @@ const say = (text, slow) => { SP.speak(text, { slow }); };
 function fb(el, cls, html) { el.hidden = false; el.className = 'fb' + (cls ? ' ' + cls : ''); el.innerHTML = html; }
 
 /* ---------- courses + router ---------- */
-const VIEWS = ['home', 'practice', 'why-english', 'how-to-learn', 'med-home', 'med-practice', 'med-anatomy', 'med-wounds', 'med-facts', 'pl-zasady', 'pl-koncowki', 'pl-trening', 'pl-pulapki'];
-const courseOf = v => v.startsWith('pl-') ? 'pl' : v.startsWith('med-') ? 'med' : 'en';
+const VIEWS = ['home', 'practice', 'why-english', 'how-to-learn', 'pl-zasady', 'pl-koncowki', 'pl-trening', 'pl-pulapki'];
+const MEDFOOT = 'Prototype for learning English. Medical content and drawings are simplified for teaching and are not clinical guidance — follow your local protocols. Dictionary links go to the Cambridge Dictionary, videos to TED-Ed. Voice recognition works in Chrome and Edge.';
 const COURSES = {
   en: { home: 'home', lang: 'en', ava: 'EN', label: 'Learner · English B1', reset: 'Reset progress', confirm: 'Click again to reset', title: 'NeoGlot · English B1',
     foot: 'Prototype. Texts, names and dialogues are sample content written for practice. Voice recognition works in Chrome and Edge.' },
-  med: { home: 'med-home', lang: 'en', ava: 'MED', label: 'Learner · Medical English', reset: 'Reset progress', confirm: 'Click again to reset', title: 'NeoGlot · Medical English B1–B2',
-    foot: 'Prototype for learning English. Medical content is simplified for teaching and is not clinical guidance — follow your local protocols. Voice recognition works in Chrome and Edge.' },
+  ...Object.fromEntries(MC.ORDER.map(k => ['med-' + k, { home: `med-${k}-home`, lang: 'en', ava: k === 'pro' ? 'PRO' : k.toUpperCase(), label: `Learner · Medical English ${MC.LEVELS[k].level}`, reset: 'Reset progress', confirm: 'Click again to reset',
+    title: `NeoGlot · Medical English ${MC.LEVELS[k].level}`, foot: MEDFOOT }])),
   pl: { home: 'pl-zasady', lang: 'pl', ava: 'PL', label: 'Uczeń · polski', reset: 'Resetuj postępy', confirm: 'Kliknij ponownie', title: 'NeoGlot · Polski: przypadki',
     foot: 'Prototyp. Zdania i tłumaczenia na białoruski przygotowano do ćwiczeń. Rozpoznawanie mowy działa w Chrome i Edge.' }
 };
 const UIKEY = 'neoglot.ui.v1';
 const UI = (() => {
-  const d = { course: 'med', en: 'home', med: 'med-home', pl: 'pl-zasady' };
-  try { const v = JSON.parse(localStorage.getItem(UIKEY) || 'null'); if (v && COURSES[v.course]) return { ...d, ...v }; } catch (e) {}
+  const d = { course: 'med-a1', ...Object.fromEntries(Object.entries(COURSES).map(([k, v]) => [k, v.home])) };
+  try { const v = JSON.parse(localStorage.getItem(UIKEY) || 'null'); if (v && v.course === 'med') v.course = 'med-b1'; // the single B1–B2 course of earlier versions
+    if (v && COURSES[v.course]) return { ...d, ...v }; } catch (e) {}
   return d;
 })();
 let course = null, armed = 0;
@@ -114,33 +117,46 @@ function setCourse(c) {
   $('#reset').textContent = K.reset; armed = 0;
   $('#foot').textContent = K.foot;
   $('#logo').href = '#' + K.home;
-  $$('.tabs a').forEach(a => { a.hidden = a.dataset.c !== c; });
+  $$('.tabs a').forEach(a => {
+    const med = a.dataset.c === 'med';
+    a.hidden = med ? !isMed(c) || (a.dataset.v === 'med-wounds' && !MC.LEVELS[c.slice(4)].lab) : a.dataset.c !== c;
+    if (med && isMed(c)) a.href = '#' + a.dataset.v.replace('med-', c + '-');
+  });
 }
 $('#course').addEventListener('change', e => { const c = e.target.value; location.hash = '#' + (UI[c] || COURSES[c].home); });
 let pending = null;
+/* Addresses: home, practice, ex-3 (English) · med-a1-home, med-a1-notebook, med-a1-unit-2, med-a1-ex-3 (medical) · pl-zasady (Polish).
+   A section's data-view holds its key: the hash for English and Polish, med-<page> for every medical level. */
+const OLD = { polski: 'pl-zasady', 'med-home': 'med-b1-home', 'med-practice': 'med-b1-practice', 'med-anatomy': 'med-b1-words', 'med-wounds': 'med-b1-wounds', 'med-facts': 'med-b1-facts' };
 function route() {
   SP.stopAll();
-  let h = decodeURIComponent(location.hash.slice(1)), n = null;
-  if (h === 'polski') { h = 'pl-zasady'; history.replaceState(null, '', '#pl-zasady'); }
-  if (!h) h = UI[UI.course] || 'home';
-  const m = /^(med-)?ex-(\d+)$/.exec(h);
-  if (m) h = m[1] ? 'med-practice' : 'practice';
-  if (!VIEWS.includes(h)) h = 'home';
-  const c = courseOf(h);
+  let h = decodeURIComponent(location.hash.slice(1));
+  const old = OLD[h] || (/^med-ex-\d+$/.test(h) ? 'med-b1-practice' : '');
+  if (old) { h = old; history.replaceState(null, '', '#' + h); }
+  if (!h) h = UI[UI.course] || COURSES[UI.course].home;
+  let c, view, n = null, m;
+  if ((m = /^(med-(?:a1|a2|b1|b2|pro))-(home|notebook|practice|words|wounds|facts|unit-(\d+)|ex-(\d+))$/.exec(h))) {
+    c = m[1]; n = +(m[3] || m[4]) || null; view = 'med-' + (m[3] ? 'notebook' : m[4] ? 'practice' : m[2]);
+    if (view === 'med-wounds' && !MC.LEVELS[c.slice(4)].lab) view = 'med-home';
+  } else {
+    if ((m = /^ex-(\d+)$/.exec(h))) { n = +m[1]; h = 'practice'; }
+    if (!VIEWS.includes(h)) h = 'home';
+    view = h; c = h.startsWith('pl-') ? 'pl' : 'en';
+  }
   if (c !== 'pl') useTrack(c);
-  if (m) n = Math.min(Math.max(+m[2], 1), EX.length);
   setCourse(c);
-  UI.course = c; UI[c] = h;
+  UI.course = c; UI[c] = isMed(c) ? view.replace('med-', c + '-') : view;
   try { localStorage.setItem(UIKEY, JSON.stringify(UI)); } catch (e) {}
-  $$('[data-view]').forEach(s => { s.hidden = !s.dataset.view.split(' ').includes(h); });
-  $$('.tabs a').forEach(a => a.dataset.v === h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (h === 'home' || h === 'med-home') renderHome();
-  if (h === 'practice' || h === 'med-practice') openEx(Math.min(n || S.last || 1, EX.length));
-  if (h === 'why-english') renderWhy();
-  if (h === 'how-to-learn') renderHow();
-  if (c === 'med') window.MedView?.render(h);
-  if (c === 'pl') window.PolishView?.render(h);
-  if (pending === 'fc' && h === 'how-to-learn') { pending = null; requestAnimationFrame(() => $('#fc').closest('.card').scrollIntoView({ block: 'start' })); }
+  $$('[data-view]').forEach(s => { s.hidden = !s.dataset.view.split(' ').includes(view); });
+  $$('.tabs a').forEach(a => a.dataset.v === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (isMed(c)) MC.use({ S, save, act, lv: c.slice(4) });
+  if (view === 'home' || view === 'med-home') renderHome();
+  if (view === 'practice' || view === 'med-practice') openEx(Math.min(Math.max(n || S.last || 1, 1), EX.length));
+  if (view === 'why-english') renderWhy();
+  if (view === 'how-to-learn') renderHow();
+  if (isMed(c)) { MC.render(view, n); window.MedView?.render(view); }
+  if (c === 'pl') window.PolishView?.render(view);
+  if (pending === 'fc' && view === 'how-to-learn') { pending = null; requestAnimationFrame(() => $('#fc').closest('.card').scrollIntoView({ block: 'start' })); }
   else window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
@@ -165,14 +181,15 @@ function whySentence(w) {
 function renderHome() {
   $('#f-focus').value = S.plan.focus; $('#f-min').value = S.plan.min; $('#f-note').value = S.plan.note || ''; $('#f-date').value = today();
   $('#home-sub').textContent = C.dash.sub; $('#f-note').placeholder = C.dash.note;
+  $('#nb-home').hidden = !isMed(track); if (isMed(track)) MC.home($('#nb-home')); else $('#nb-home').innerHTML = '';
   if (C.whyPicks) {
     const w = whySentence(S.why);
     $('#why-home').innerHTML = w
       ? `<div class="why-strip"><p>“${esc(w)}”</p><a class="out" href="#why-english">Edit my why</a></div>`
       : `<div class="why-strip"><p>You haven’t written down why you’re learning yet. It takes a minute, and it makes the hard days easier.</p><a class="out" href="#why-english">Find your why</a></div>`;
   } else {
-    const f = window.MedView?.factOfDay();
-    $('#why-home').innerHTML = f ? `<div class="why-strip"><p><b>Did you know?</b> ${esc(f.f)}</p><a class="out" href="#med-facts">More facts</a></div>` : '';
+    const u = MC.factOfDay(C.course);
+    $('#why-home').innerHTML = `<div class="why-strip"><p><b>Did you know?</b> ${esc(u.fact[0])}</p><a class="out" href="#${track}-facts">More facts</a></div>`;
   }
   const done = EX.filter(e => S.results[e.id]).length;
   const best = EX.map(e => S.results[e.id]?.best).filter(v => v != null);
@@ -232,7 +249,7 @@ $('#io-close').addEventListener('click', () => { $('#io').hidden = true; });
 $('#reset').addEventListener('click', () => {
   const b = $('#reset');
   if (Date.now() - armed < 4000) {
-    if (course === 'pl') window.PolishView?.reset(); else { S = fresh(); save(); if (course === 'med') window.MedView?.reset(); }
+    if (course === 'pl') window.PolishView?.reset(); else { S = fresh(); save(); if (isMed(course)) window.MedView?.reset(); }
     armed = 0; b.textContent = COURSES[course].reset; route(); return;
   }
   armed = Date.now(); b.textContent = COURSES[course].confirm;
@@ -266,7 +283,7 @@ function renderVoice() {
     ${l ? '' : `<p class="note" style="margin-top:8px">${SP.host ? 'Speaking works in Chrome and in the Claude desktop app. Until then, type or rate yourself.' : 'Open this page in Chrome or Edge to speak. Until then, type or rate yourself.'}</p>`}`;
 }
 function openEx(n) {
-  const ex = EX[n - 1]; S.last = n; save();
+  const e0 = EX[n - 1], ex = e0.make ? { ...e0, ...e0.make() } : e0; S.last = n; save(); // make(): new random items each time
   renderSteps(n); renderSession(n); renderVoice();
   const r = S.results[ex.id];
   $('#about').innerHTML = `<h3>Why it works</h3><p>${esc(ex.why)}</p><p class="note" style="margin-top:10px">${esc(ex.skill)} · about ${ex.mins} min${r ? ` · best ${r.best}%` : ''}</p>`;
@@ -678,7 +695,7 @@ Learner's answer (may come from speech recognition, so ignore punctuation): """$
 Reply in plain text without markdown, under 130 words:
 1) One sentence on how well they completed the task.
 2) Up to three corrections, each on its own line as: You said: … → Better: … (a few words why).
-3) "Try this:" followed by a natural improved version of their answer at B1–B2 level.`;
+3) "Try this:" followed by a natural improved version of their answer at ${C.level} level.`;
     ask(prompt, { onText: ({ text }) => { if (out.isConnected) out.textContent = text; } })
       .then(r => { if (out.isConnected) out.textContent = r.text; })
       .catch(e => { if (!out.isConnected) return; out.textContent = e?.code === 'rate_limited' ? 'Too many requests — try again in a minute.' : 'Couldn’t get feedback right now.'; if (e?.code === 'not_granted') b.hidden = true; })
@@ -687,55 +704,34 @@ Reply in plain text without markdown, under 130 words:
   $('[data-a=next]', el).onclick = () => { if (!pts && ta.value.trim()) check(); award(pts); next(); };
 });
 
-/* Anatomy finder: click the named point on the body diagram (js/med.js draws it). */
-R.label = (el, ex, api) => stepper(el, shuffle(ex.items), api, (it, i, award, next) => {
-  const B = window.MedBody, p = B.point(it.id);
+/* Picture finder: click the named part in the picture of its notebook topic (js/med/course.js draws it). */
+R.label = (el, ex, api) => stepper(el, ex.items, api, ({ u, w }, i, award, next) => {
   let tries = 0, done = false;
-  const marks = {}, labels = {};
-  const draw = () => { $('#lb-body', el).innerHTML = B.svg({ layer: p.layer, pick: !done, marks, labels }); };
+  const marks = {}, labels = {}, word = id => u.words.find(x => x.part === id);
+  const draw = () => { $('#lb-body', el).innerHTML = MC.figure(u, { pick: !done, marks, labels, on: done ? w.part : null }); };
   el.innerHTML = `
-    <p class="say" style="margin-bottom:2px">Where is the <b>${esc(p.term)}</b>?</p>
-    <p class="note" style="margin:0">${p.layer === 'organs' ? 'Organs' : 'Bones and regions'} · the patient’s right is on your left</p>
-    <div class="body-wrap" id="lb-body"></div>
+    <p class="say" style="margin-bottom:2px">Find: <b>${esc(w.term)}</b></p>
+    <p class="note" style="margin:0">/${esc(w.ipa)}/ · topic: ${esc(u.t)}</p>
+    <div class="find-pic" data-col="${u.colour}" id="lb-body"></div>
     <div class="fb" id="lb-fb" hidden></div>
     <div class="acts"><button class="btn ghost" type="button" data-a="play">${I.play} Listen</button>${nextBtn(i, ex.items.length).replace('data-a="next"', 'data-a="next" hidden')}</div>`;
   const f = $('#lb-fb', el);
-  const lay = q => q.lay !== q.term ? ` (${esc(q.lay)})` : '';
   const end = pts => {
-    done = true; award(pts);
-    marks[p.id] = 'right'; labels[p.id] = p.term; draw();
-    fb(f, pts ? 'ok' : 'bad', `<b>${pts === 1 ? 'Right' : pts ? 'Found it' : 'Here it is'} — the ${esc(p.term)}${lay(p)}.</b>${esc(p.note)}`);
-    say(p.term); $('[data-a=next]', el).hidden = false; $('[data-a=next]', el).focus({ preventScroll: true });
+    done = true; award(pts); marks[w.part] = 'right'; labels[w.part] = w.term; draw();
+    fb(f, pts ? 'ok' : 'bad', `<b>${pts === 1 ? 'Right' : pts ? 'Found it' : 'Here it is'} — ${esc(w.term)}.</b>${esc(w.def)}`);
+    say(w.term); $('[data-a=next]', el).hidden = false; $('[data-a=next]', el).focus({ preventScroll: true });
   };
   $('#lb-body', el).addEventListener('click', e => {
     const g = e.target.closest('[data-pt]'); if (!g || done) return;
     const id = g.dataset.pt;
-    if (id === p.id) return end(tries === 0 ? 1 : 0.5);
-    tries++; marks[id] = 'wrong'; labels[id] = B.point(id).term; draw();
+    if (id === w.part) return end(tries === 0 ? 1 : 0.5);
+    if (marks[id]) return;
+    tries++; marks[id] = 'wrong'; labels[id] = word(id).term; draw();
     if (tries >= 2) return end(0);
-    fb(f, '', `<b>That’s the ${esc(B.point(id).term)}${lay(B.point(id))}.</b>Try again.`);
+    fb(f, '', `<b>That’s “${esc(word(id).term)}”.</b>Try again.`);
   });
   draw();
-  $('[data-a=play]', el).onclick = () => say(p.term);
-  $('[data-a=next]', el).onclick = next;
-});
-
-/* Wound classifier: one description, one fixed set of categories. */
-R.sort = (el, ex, api) => stepper(el, shuffle(ex.items), api, (it, i, award, next) => {
-  el.innerHTML = `
-    <p class="say" style="font-size:clamp(18px,2.2vw,22px)">${esc(it.d)}</p>
-    <div class="opts">${ex.cats.map((c, j) => `<button class="opt" type="button" data-j="${j}">${esc(c)}</button>`).join('')}</div>
-    <div class="fb" id="so-fb" hidden></div>
-    <div class="acts"><button class="btn ghost" type="button" data-a="play" hidden>${I.play} Listen</button>${nextBtn(i, ex.items.length).replace('data-a="next"', 'data-a="next" hidden')}</div>`;
-  $$('.opt', el).forEach(b => b.onclick = () => {
-    const j = +b.dataset.j, ok = j === it.a;
-    $$('.opt', el).forEach(x => { x.disabled = true; if (+x.dataset.j === it.a) x.classList.add('right'); });
-    if (!ok) b.classList.add('wrong');
-    award(ok ? 1 : 0);
-    fb($('#so-fb', el), ok ? 'ok' : 'bad', `<b>${ok ? 'Right' : 'It’s'} — ${esc(ex.cats[it.a].toLowerCase())}.</b>${esc(it.note)}`);
-    $('[data-a=play]', el).hidden = false; $('[data-a=next]', el).hidden = false;
-  });
-  $('[data-a=play]', el).onclick = () => say(it.note);
+  $('[data-a=play]', el).onclick = () => say(w.term);
   $('[data-a=next]', el).onclick = next;
 });
 

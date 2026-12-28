@@ -1,4 +1,4 @@
-/* NeoGlot · Medical English — body diagram, anatomy atlas, wound care and facts pages. */
+/* NeoGlot · Medical English — wound lab, directions on the body and everyday words. */
 {
 const M = window.MED, SP = window.Speech;
 const $ = (s, r = document) => r.querySelector(s);
@@ -8,14 +8,11 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const say = t => SP.speak(t);
 const PLAY = '<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const playBtn = (text, label = 'Listen') => `<button class="btn ghost sm" type="button" data-say="${esc(text)}" aria-label="${esc(label)}">${PLAY}</button>`;
-const PT = Object.fromEntries(M.body.points.map(p => [p.id, p]));
 
-/* ---------- body diagram (also used by the Anatomy finder exercise in app.js) ---------- */
+/* ---------- body diagram for the rule of nines ---------- */
 // The figure faces the viewer, so the patient's right side is on the left.
-function svg({ layer = 'body', pick = false, sel = null, parts = null, clickParts = false, marks = {}, labels = {} } = {}) {
-  const pts = layer ? M.body.points.filter(p => p.layer === layer) : [];
+function svg({ parts = null, clickParts = false } = {}) {
   const part = (k, inner) => `<g class="part${parts && parts.has(k) ? ' on' : ''}" data-part="${k}"${clickParts ? ` tabindex="0" role="button" aria-pressed="${!!(parts && parts.has(k))}" aria-label="${esc(k)}"` : ''}>${inner}</g>`;
-  const lbl = (p, t) => `<text class="lbl" x="${Math.min(150, Math.max(50, p.x))}" y="${p.y - 13}">${esc(t)}</text>`;
   return `<svg class="body${clickParts ? ' parts' : ''}" viewBox="0 0 200 420" role="img" aria-label="Human body, front view">
     <line class="mid" x1="100" y1="2" x2="100" y2="418"/>
     <g class="fig">
@@ -27,37 +24,17 @@ function svg({ layer = 'body', pick = false, sel = null, parts = null, clickPart
       ${part('leg-l', '<path class="limb leg" d="M118 226 L120 310 L120 392"/><ellipse cx="128" cy="404" rx="14" ry="7"/>')}
     </g>
     <text class="side" x="6" y="14">R</text><text class="side" x="194" y="14" text-anchor="end">L</text>
-    ${pts.map((p, i) => `<g class="pt${p.id === sel ? ' sel' : ''}${marks[p.id] ? ' ' + marks[p.id] : ''}" data-pt="${p.id}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${pick ? `Point ${i + 1}` : esc(p.term)}"><circle class="halo" r="10"/><circle class="dot" r="5"/></g>`).join('')}
-    ${Object.entries(labels).map(([id, t]) => lbl(PT[id], t)).join('')}
   </svg>`;
 }
 // Keyboard: Enter/Space on a focused point or part acts as a click.
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  const g = e.target.closest?.('svg.body [data-pt], svg.body.parts [data-part]');
+  const g = e.target.closest?.('svg.body.parts [data-part]');
   if (g) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
-window.MedBody = { svg, point: id => PT[id] };
 
-/* ---------- Anatomy atlas ---------- */
-let layer = 'body', cur = 'femur', dirAns = {};
-function renderAtlas() {
-  $('#md-layers').innerHTML = M.body.layers.map(l => `<button type="button" data-l="${l.k}" aria-pressed="${l.k === layer}">${esc(l.t)}</button>`).join('');
-  if (PT[cur].layer !== layer) cur = M.body.points.find(p => p.layer === layer).id;
-  $('#md-body').innerHTML = svg({ layer, sel: cur, labels: { [cur]: PT[cur].term } });
-  const p = PT[cur];
-  $('#md-detail').innerHTML = `
-    <div class="term-h"><h2>${esc(p.term)}</h2>${playBtn(p.term, 'Listen to the word')}</div>
-    <p class="note" style="margin:2px 0 0">Say it: ${esc(p.pron)}</p>
-    <dl class="dl">
-      <dt>Everyday word</dt><dd>${esc(p.lay)}</dd>
-      <dt>Adjective</dt><dd>${esc(p.adj)}</dd>
-      <dt>Where</dt><dd>${esc(p.note)}</dd>
-    </dl>
-    <div class="scene" style="align-items:center;margin:0"><div style="flex:1"><span class="note">Example</span><p style="font-size:16px">${esc(p.ex)}</p></div>${playBtn(p.ex)}</div>
-    <div class="pills tight" style="margin-top:14px" aria-label="All terms">${M.body.points.filter(x => x.layer === layer).map(x => `<button type="button" data-pt="${x.id}" aria-pressed="${x.id === cur}">${esc(x.term)}</button>`).join('')}</div>
-    <div class="acts"><a class="btn sm" href="#med-ex-4">Test yourself: Anatomy finder</a></div>`;
-}
+/* ---------- directions and everyday words (picture dictionary, B1 and up) ---------- */
+let dirAns = {};
 function renderDirs() {
   $('#md-dirs').innerHTML = M.directions.map(d => `<div class="item"><div class="t"><b>${esc(d.a)} ↔ ${esc(d.b)}</b><small>${esc(d.d)}</small></div><span class="note" style="flex:1 1 220px">${esc(d.ex)}</span>${playBtn(`${d.a}, ${d.b}. ${d.ex}`)}</div>`).join('');
   const n = Object.keys(dirAns).length, ok = Object.values(dirAns).filter(Boolean).length;
@@ -71,12 +48,9 @@ function renderDirs() {
 function renderLay() {
   $('#md-lay').innerHTML = `<thead><tr><th>Patients say</th><th>In your notes</th><th></th></tr></thead><tbody>${M.lay.map(([l, m]) => `<tr><td>${esc(l)}</td><td><b>${esc(m)}</b></td><td style="text-align:right">${playBtn(`${l} — ${m}`)}</td></tr>`).join('')}</tbody>`;
 }
-$('#md-layers').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { layer = b.dataset.l; renderAtlas(); } });
-$('#v-med-anatomy').addEventListener('click', e => {
-  const p = e.target.closest('[data-pt]');
-  if (p && (p.closest('#md-body') || p.closest('#md-detail'))) { cur = p.dataset.pt; renderAtlas(); say(PT[cur].term); return; }
+$('#v-med-words').addEventListener('click', e => {
   const q = e.target.closest('#md-dq [data-q]');
-  if (q) { const k = +q.dataset.q; dirAns[k] = +q.dataset.j === M.dirQuiz[k].a; renderDirs(); return; }
+  if (q) { const k = +q.dataset.q; dirAns[k] = +q.dataset.j === M.dirQuiz[k].a; renderDirs(); }
 });
 $('#md-dq-reset').addEventListener('click', () => { dirAns = {}; renderDirs(); });
 
@@ -108,7 +82,7 @@ function renderNines() {
   const N = M.wounds.nines, tot = N.filter(n => burnt.has(n.k)).reduce((a, n) => a + n.p, 0);
   $('#wd-nines').innerHTML = N.map(n => `<label class="check"><input type="checkbox" data-k="${n.k}" ${burnt.has(n.k) ? 'checked' : ''}><span style="flex:1">${esc(n.t)}</span><b>${n.p}%</b></label>`).join('');
   const parts = new Set([...burnt].map(k => k === 'back' ? 'trunk' : k));
-  $('#wd-nbody').innerHTML = svg({ layer: null, parts, clickParts: true });
+  $('#wd-nbody').innerHTML = svg({ parts, clickParts: true });
   $('#wd-tbsa').textContent = tot + '%';
   $('#wd-tbsa-s').textContent = tot ? `Estimated burn area: about ${tot}% of the total body surface area (TBSA).${tot > 15 ? ' In adults, burns over about 15% usually need fluids through a drip and a burns unit.' : ''}` : 'Tick the burnt areas, or click the body.';
 }
@@ -156,22 +130,6 @@ $('#wd-nines-clear').addEventListener('click', () => { burnt = new Set(); render
 $('#wd-form').addEventListener('input', describe);
 $('#wd-form').addEventListener('change', describe);
 
-/* ---------- Did you know? ---------- */
-let topic = 'All', hot = null;
-const TOPICS = ['All', ...new Set(M.facts.map(f => f.t))];
-function renderFacts() {
-  $('#fa-filter').innerHTML = TOPICS.map(t => `<button type="button" data-t="${t}" aria-pressed="${t === topic}">${t}${t === 'All' ? '' : ` (${M.facts.filter(f => f.t === t).length})`}</button>`).join('');
-  $('#fa-list').innerHTML = M.facts.map((f, i) => ({ f, i })).filter(x => topic === 'All' || x.f.t === topic).map(({ f, i }) => `<div class="card fact${i === hot ? ' hot' : ''}" id="fa-${i}">
-    <span class="note">${esc(f.t)}</span><h3>${esc(f.h)}</h3><p>${esc(f.f)}</p><div>${playBtn(`${f.h}. ${f.f}`)}</div></div>`).join('');
-}
-$('#fa-filter').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { topic = b.dataset.t; hot = null; renderFacts(); } });
-$('#fa-random').addEventListener('click', () => {
-  const pool = M.facts.map((f, i) => i).filter(i => (topic === 'All' || M.facts[i].t === topic) && i !== hot);
-  hot = pool[Math.floor(Math.random() * pool.length)]; renderFacts();
-  const el = $('#fa-' + hot); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  say(`${M.facts[hot].h}. ${M.facts[hot].f}`);
-});
-
 /* ---------- shared ---------- */
 $('#med-course').addEventListener('click', e => {
   const s = e.target.closest('[data-say]'); if (s) { say(s.dataset.say); return; }
@@ -180,11 +138,9 @@ $('#med-course').addEventListener('click', e => {
 
 window.MedView = {
   render(view) {
-    if (view === 'med-anatomy') { renderAtlas(); renderDirs(); renderLay(); }
+    if (view === 'med-words') { renderDirs(); renderLay(); }
     if (view === 'med-wounds') { renderTypes(); renderClass(); if (!seqOrder.length) newSeq(); else renderSeq(); renderNines(); renderDescribe(); }
-    if (view === 'med-facts') renderFacts();
   },
-  reset() { dirAns = {}; burnt = new Set(); seqOrder = []; hot = null; },
-  factOfDay() { const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return M.facts[n % M.facts.length]; }
+  reset() { dirAns = {}; burnt = new Set(); seqOrder = []; }
 };
 }

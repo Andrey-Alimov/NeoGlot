@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NeoGlot language courses</title>
-<meta name="claude:search" content="NeoGlot, a language-learning prototype with three courses picked from the top bar. Medical English B1–B2: listening to a handover, dictation, pronunciation of medical terms, an anatomy finder on a body diagram, reading about wound healing, a wound classifier, gap fill, ward slang, word parts, error correction, fact or myth and spoken role-plays with patients and colleagues; plus an anatomy atlas, a wound-care page (types, classifications, first-aid steps, a rule-of-nines burn calculator and a wound-description builder) and a page of medical facts. English B1: ten exercise types, a progress dashboard, a motivation page and a how-to-learn page. Polish grammar cases for Belarusian speakers: rules, declension tables, an adaptive drill and typical traps. Styled like a business web app with a dark navy top bar and white cards.">
+<meta name="claude:search" content="NeoGlot, a language-learning prototype with courses picked from the top bar. Medical English in five separate courses (A1, A2, B1, B2, Professional): illustrated A4 notebook topics in anatomy, dermatology, histology and surgery with transcription, Latin names, Cambridge Dictionary links, individual, group and teacher-guided tasks, drawing and TED-Ed videos, plus interactive exercises and a picture dictionary. English B1: ten exercise types, a progress dashboard, a motivation page and a how-to-learn page. Polish grammar cases for Belarusian speakers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/med.css">
 </head>
 <body>
 <header class="top">
@@ -21,7 +22,13 @@
     <label class="course"><span class="vh">Course</span>
       <select id="course">
         <option value="en" lang="en">English · B1</option>
-        <option value="med" lang="en">Medical English · B1–B2</option>
+        <optgroup label="Medical English">
+          <option value="med-a1" lang="en">A1 · Medical English</option>
+          <option value="med-a2" lang="en">A2 · Medical English</option>
+          <option value="med-b1" lang="en">B1 · Medical English</option>
+          <option value="med-b2" lang="en">B2 · Medical English</option>
+          <option value="med-pro" lang="en">Professional · Medical English</option>
+        </optgroup>
         <option value="pl" lang="pl">Polski · przypadki</option>
       </select>
     </label>
@@ -37,11 +44,12 @@
       <a href="#practice" data-v="practice" data-c="en">Practice</a>
       <a href="#why-english" data-v="why-english" data-c="en">Why English</a>
       <a href="#how-to-learn" data-v="how-to-learn" data-c="en">How to learn</a>
-      <a href="#med-home" data-v="med-home" data-c="med" hidden>Dashboard</a>
-      <a href="#med-practice" data-v="med-practice" data-c="med" hidden>Practice</a>
-      <a href="#med-anatomy" data-v="med-anatomy" data-c="med" hidden>Anatomy atlas</a>
-      <a href="#med-wounds" data-v="med-wounds" data-c="med" hidden>Wound care</a>
-      <a href="#med-facts" data-v="med-facts" data-c="med" hidden>Did you know?</a>
+      <a href="#med-a1-home" data-v="med-home" data-c="med" hidden>Dashboard</a>
+      <a href="#med-a1-home" data-v="med-notebook" data-c="med" hidden>Notebook</a>
+      <a href="#med-a1-home" data-v="med-practice" data-c="med" hidden>Practice</a>
+      <a href="#med-a1-home" data-v="med-words" data-c="med" hidden>Picture dictionary</a>
+      <a href="#med-a1-home" data-v="med-wounds" data-c="med" hidden>Wound lab</a>
+      <a href="#med-a1-home" data-v="med-facts" data-c="med" hidden>Did you know?</a>
       <a href="#pl-zasady" data-v="pl-zasady" data-c="pl" lang="pl" hidden>Zasady</a>
       <a href="#pl-koncowki" data-v="pl-koncowki" data-c="pl" lang="pl" hidden>Końcówki</a>
       <a href="#pl-trening" data-v="pl-trening" data-c="pl" lang="pl" hidden>Trening</a>
@@ -55,6 +63,7 @@
 <section id="v-home" data-view="home med-home">
   <h1>Dashboard</h1>
   <p class="sub" id="home-sub"></p>
+  <div id="nb-home" hidden></div>
 
   <form class="card form" id="plan">
     <div class="w2">
@@ -247,18 +256,20 @@
   </div>
 </section>
 
-<!-- ===== COURSE: MEDICAL ENGLISH (dashboard and practice are shared with the English course above) ===== -->
+<!-- ===== MEDICAL ENGLISH, FIVE LEVELS (dashboard and practice are shared with the English course above) ===== -->
 <div id="med-course">
-<section id="v-med-anatomy" data-view="med-anatomy" hidden>
-  <h1>Anatomy atlas</h1>
-  <p class="sub">Click a point to hear the medical word, the everyday word and an example. The figure faces you, so the patient’s right side is on your left.</p>
-  <div class="atlas">
-    <div class="card">
-      <div class="pills tight" id="md-layers" aria-label="Layer"></div>
-      <div class="body-wrap" id="md-body"></div>
-    </div>
-    <div class="card" id="md-detail"></div>
-  </div>
+<section id="v-med-notebook" data-view="med-notebook" hidden>
+  <nav class="nbnav noprint" id="nb-nav" aria-label="Topics"></nav>
+  <div class="nbbar noprint"><button class="btn sm" type="button" id="nb-print">Print this topic (A4)</button><label class="tick"><input type="checkbox" id="nb-tn"><span>Show teacher’s notes and answers</span></label></div>
+  <div class="nb" id="nb"></div>
+</section>
+
+<section id="v-med-words" data-view="med-words" hidden>
+  <h1>Picture dictionary</h1>
+  <p class="sub">Every word of this course with a picture, transcription, how to say it and a link to the Cambridge Dictionary.</p>
+  <div class="row-btns"><div class="pills" id="wo-filter" style="margin:0"></div><input type="text" id="wo-find" class="find" placeholder="Search a word" aria-label="Search a word"></div>
+  <div id="wo-list"></div>
+  <div id="wo-ref" hidden>
   <div class="card sec">
     <h2>Directions on the body</h2>
     <p class="note">Always from the patient’s point of view, standing in the anatomical position: facing you, arms at the sides, palms forward.</p>
@@ -271,12 +282,13 @@
     <p class="note">Use the everyday word with patients and the medical word in notes and handovers.</p>
     <div class="scroll"><table class="tbl" id="md-lay" style="margin-top:8px"></table></div>
   </div>
+  </div>
 </section>
 
 <section id="v-med-wounds" data-view="med-wounds" hidden>
-  <h1>Wound care</h1>
+  <h1>Wound lab</h1>
   <p class="sub">Types, classifications and first steps — the words you need to assess, treat and describe a wound. Simplified for language learning; follow your local clinical guidelines.</p>
-  <div class="sh"><h2>Types of wounds</h2><p>Each card: what it is, a typical cause and the first steps. <a href="#med-ex-6">Practise: Wound classifier</a></p></div>
+  <div class="sh"><h2>Types of wounds</h2><p>Each card: what it is, a typical cause and the first steps.</p></div>
   <div class="grid2" id="wd-types"></div>
   <div class="card sec">
     <h2>Classification</h2>
@@ -327,9 +339,9 @@
 
 <section id="v-med-facts" data-view="med-facts" hidden>
   <h1>Did you know?</h1>
-  <p class="sub">Short facts about the body, wounds, the history of medicine and medical words — each one full of useful vocabulary. Press play to hear it.</p>
-  <div class="row-btns"><div class="pills" id="fa-filter" style="margin:0"></div><button class="btn" type="button" id="fa-random">Surprise me</button><a class="btn ghost" href="#med-ex-11">Quiz: Fact or myth?</a></div>
-  <div class="grid3 sec" id="fa-list" style="margin-top:18px"></div>
+  <p class="sub">One surprising fact for every topic, with a TED-Ed video (ed.ted.com) to watch next.</p>
+  <div class="pills" id="fa-filter"></div>
+  <div class="grid3" id="fa-list"></div>
 </section>
 </div>
 
@@ -448,6 +460,13 @@
 <script src="js/polish.js"></script>
 <script src="js/med-data.js"></script>
 <script src="js/med.js"></script>
+<script src="js/med/pics.js"></script>
+<script src="js/med/a1.js"></script>
+<script src="js/med/a2.js"></script>
+<script src="js/med/b1.js"></script>
+<script src="js/med/b2.js"></script>
+<script src="js/med/pro.js"></script>
+<script src="js/med/course.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
