@@ -1,6 +1,6 @@
 {
   "name": "neoglot",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "NeoGlot: interactive language courses prototype (English B1, Medical English A1 to Professional, Polish grammar cases)",
   "scripts": {

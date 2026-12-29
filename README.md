@@ -99,11 +99,13 @@ Picture finder, Word match, Listening, Pronunciation, Dictation, Gap fill, Word 
 
 `js/med/a1.js` … `pro.js` each set `MED_LEVELS[<lv>]`: the level's texts, `units` (six topics) and `ex` (the exercise content). Optional flags: `lab` shows the Wound lab, `ref` shows the reference tables in the dictionary.
 
-A topic has `s` (subject: `derm`, `hist`, `surg`, `anat`), `sys` and `c` (body system and its colour, anatomy only), `t` (title), `scene` (a drawing in `pics.js`), `can`, `terms`, `say`, `read`, `lang`, `ind` / `grp` / `tch` (tasks), `draw` and `fact` (text, TED-Ed address, title).
+A topic has `s` (subject: `derm`, `hist`, `surg`, `anat`), `sys` and `c` (body system and its colour, anatomy only), `t` (title), `scene` (a drawing in `js/med/art/`), `can`, `terms`, `say`, `read`, `lang`, `ind` / `grp` / `tch` (tasks), `draw` and `fact` (text, TED-Ed address, title).
 
 A term is `[picture part, English term, British IPA, say it, Latin name, meaning, example, Cambridge entry]`. Leave out the last item when the entry has the same name. Mark the stressed vowel of the Latin name with an acute (`cáput`): `course.js` builds the transcription from it, in the traditional school pronunciation used in Central and Eastern Europe.
 
-A drawing in `pics.js` has a size, a background and named `parts`: `[SVG, x, y, markerX, markerY]`. The first point is on the part, the second is where its number stands. Two optional keys: `defs` holds colour gradients (they are added to the page once, so give them unique ids) and `k` enlarges the numbers on a wide drawing.
+The drawings are in `js/med/art/`, one file per level. A drawing has a size, a background and named `parts`: `[SVG, x, y, markerX, markerY]`. The first point is on the part, the second is where its number stands. Optional keys: `k` enlarges the numbers on a wide drawing, `swap` shows one part or two others in its place, and `zones` lists parts that appear only when a topic points at them.
+
+`kit.js` holds what the drawings share: materials, shaded tubes (`pipe`), bones, skin blocks, cells. Make every gradient with `grad(id, stops)` and give it a unique id. The kit adds all gradients to the page once, because Chrome does not paint a gradient that sits inside a hidden picture. Do not use transparent gradients: some PDF viewers draw them black.
 
 Text on a sheet has to fit one A4 page. After editing a topic, check the print preview: it should show five pages.
 
@@ -127,7 +129,7 @@ The old `#polski` link still opens Zasady.
 - `js/app.js`: course switcher, router, the exercise engines that English and Medical English share, and the English interactive pages
 - `css/med.css`: the Medical English notebook, picture dictionary and A4 print layout
 - `js/med/a1.js`, `a2.js`, `b1.js`, `b2.js`, `pro.js`: the content of the five medical levels
-- `js/med/pics.js`: 29 drawings (SVG) with named parts
+- `js/med/art/`: 29 detailed drawings (SVG) with named parts, and `kit.js` with the shapes and materials they share
 - `js/med/course.js`: builds the notebook, the picture dictionary, the facts page and the exercises from the level files
 - `js/med-data.js`, `js/med.js`: the Wound lab, directions on the body and the everyday-word table
 - `js/polish-data.js`: Polish case content: 32 nouns with all 14 forms written out by hand, 25 adjectives, 39 sentence frames and 15 traps

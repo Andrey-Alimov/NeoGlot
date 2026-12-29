@@ -1,4 +1,4 @@
-/* NeoGlot · Medical English — turns the level files (a1.js … pro.js) and the pictures (pics.js) into five courses:
+/* NeoGlot · Medical English — turns the level files (a1.js … pro.js) and the pictures (art/) into five courses:
    the exercise tracks used by js/app.js, the A4 notebook pages, the picture dictionary and the Did you know? page. */
 {
 const SP = window.Speech, PICS = window.MED_PICS, LEVELS = window.MED_LEVELS;
@@ -84,7 +84,7 @@ const cambLink = w => `<a class="camb" href="${w.camb}" target="_blank" rel="noo
 
 /* ---------- pictures ---------- */
 // Shared colour gradients live once in the page: Chrome ignores gradients that sit inside a hidden copy of a picture.
-document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.values(PICS).map(sc => sc.defs || '').join('')}</defs></svg>`);
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${window.MED_KIT.defs()}</defs></svg>`);
 function skipped(sc, used) {
   const skip = new Set();
   Object.entries(sc.swap || {}).forEach(([k, list]) => used.includes(k) ? list.forEach(x => skip.add(x)) : skip.add(k));
