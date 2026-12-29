@@ -103,7 +103,7 @@ A topic has `s` (subject: `derm`, `hist`, `surg`, `anat`), `sys` and `c` (body s
 
 A term is `[picture part, English term, British IPA, say it, Latin name, meaning, example, Cambridge entry]`. Leave out the last item when the entry has the same name. Mark the stressed vowel of the Latin name with an acute (`cáput`): `course.js` builds the transcription from it, in the traditional school pronunciation used in Central and Eastern Europe.
 
-A drawing in `pics.js` has a size, a background and named `parts`: `[SVG, x, y, markerX, markerY]`. The first point is on the part, the second is where its number stands.
+A drawing in `pics.js` has a size, a background and named `parts`: `[SVG, x, y, markerX, markerY]`. The first point is on the part, the second is where its number stands. Two optional keys: `defs` holds colour gradients (they are added to the page once, so give them unique ids) and `k` enlarges the numbers on a wide drawing.
 
 Text on a sheet has to fit one A4 page. After editing a topic, check the print preview: it should show five pages.
 

@@ -83,6 +83,8 @@ ORDER.forEach(k => LEVELS[k].units.forEach((u, i) => { u.lv = k; u.n = i + 1; u.
 const cambLink = w => `<a class="camb" href="${w.camb}" target="_blank" rel="noopener">Cambridge: ${esc(w.head)}${I.ext}</a>`;
 
 /* ---------- pictures ---------- */
+// Shared colour gradients live once in the page: Chrome ignores gradients that sit inside a hidden copy of a picture.
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.values(PICS).map(sc => sc.defs || '').join('')}</defs></svg>`);
 function skipped(sc, used) {
   const skip = new Set();
   Object.entries(sc.swap || {}).forEach(([k, list]) => used.includes(k) ? list.forEach(x => skip.add(x)) : skip.add(k));
@@ -96,12 +98,12 @@ function art(scene, used, on) {
 }
 // opts: on (highlighted part), pick (points without numbers), marks {part: right|wrong}, labels {part: text}
 function figure(u, { on = null, pick = false, marks = {}, labels = {}, title = '' } = {}) {
-  const sc = PICS[u.scene], used = u.words.map(w => w.part);
+  const sc = PICS[u.scene], used = u.words.map(w => w.part), k = sc.k || 1;
   const pts = u.words.map((w, i) => {
     const [, x, y, mx = x, my = y] = sc.parts[w.part];
     return `<g class="mk ${marks[w.part] || ''}${w.part === on ? ' sel' : ''}" data-pt="${w.part}" tabindex="0" role="button" aria-label="${pick ? `Point ${i + 1}` : `${i + 1}: ${esc(w.term)}`}">
       ${mx !== x || my !== y ? `<line x1="${x}" y1="${y}" x2="${mx}" y2="${my}"/><circle class="tip" cx="${x}" cy="${y}" r="2.500"/>` : ''}
-      <circle class="c" cx="${mx}" cy="${my}" r="11"/><text x="${mx}" y="${my + 4.2}">${i + 1}</text></g>`;
+      <circle class="c" cx="${mx}" cy="${my}" r="${11 * k}"/><text x="${mx}" y="${my + 4.2 * k}"${k === 1 ? '' : ` style="font-size:${12 * k}px"`}>${i + 1}</text></g>`;
   }).join('');
   const lbl = Object.entries(labels).map(([k, t]) => { const [, x, y, mx = x, my = y] = sc.parts[k]; const px = Math.min(sc.w - 58, Math.max(58, mx)); return `<text class="lbl" x="${px}" y="${my > 26 ? my - 15 : my + 25}">${esc(t)}</text>`; }).join('');
   return `<svg class="pic" viewBox="0 0 ${sc.w} ${sc.h}" role="group" aria-label="${esc(title || u.t)}">${art(u.scene, used, on)}${pts}${lbl}</svg>`;
